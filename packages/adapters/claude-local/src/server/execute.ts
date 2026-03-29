@@ -50,10 +50,12 @@ async function buildSkillsDir(config: Record<string, unknown>): Promise<string> 
   );
   for (const entry of availableEntries) {
     if (!desiredNames.has(entry.key)) continue;
-    await fs.symlink(
-      entry.source,
-      path.join(target, entry.runtimeName),
-    );
+    const destPath = path.join(target, entry.runtimeName);
+    if (process.platform === "win32") {
+      await fs.cp(entry.source, destPath, { recursive: true });
+    } else {
+      await fs.symlink(entry.source, destPath);
+    }
   }
   return tmp;
 }
